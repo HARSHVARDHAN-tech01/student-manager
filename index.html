@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Student Management CRUD · Java Swing & MySQL</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', system-ui, sans-serif;
+    }
+    body {
+      background: linear-gradient(145deg, #1a2639 0%, #0d1b2a 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+    .app-container {
+      max-width: 1100px;
+      width: 100%;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 2.5rem;
+      padding: 2rem 2rem 2.2rem;
+      box-shadow: 0 30px 55px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
+      color: #e0e0e0;
+    }
+    h1 {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 500;
+      font-size: 2rem;
+      letter-spacing: -0.3px;
+      margin-bottom: 0.3rem;
+      color: #f0f3fa;
+      border-left: 5px solid #4ea8de;
+      padding-left: 1.2rem;
+    }
+    h1 span {
+      background: #2a3a55;
+      font-size: 0.9rem;
+      font-weight: 400;
+      padding: 0.2rem 1rem;
+      border-radius: 30px;
+      margin-left: 0.75rem;
+      color: #bdd3f0;
+    }
+    .subtitle {
+      margin-bottom: 2rem;
+      color: #9aa9c1;
+      font-size: 0.95rem;
+      padding-left: 1.7rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    .db-badge {
+      background: #1e2e42;
+      padding: 0.3rem 1.2rem;
+      border-radius: 20px;
+      font-family: monospace;
+      color: #8bb9fe;
+      font-size: 0.9rem;
+    }
+    .form-panel {
+      background: #101b2b;
+      border-radius: 2rem;
+      padding: 1.8rem 2rem;
+      margin-bottom: 2.2rem;
+      border: 1px solid #2d3b4e;
+      box-shadow: 0 12px 25px rgba(0,0,0,0.5);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 1.5rem;
+    }
+    .input-group {
+      flex: 1 1 180px;
+      min-width: 150px;
+    }
+    .input-group label {
+      display: block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+      color: #8ba0c0;
+      margin-bottom: 0.3rem;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border-radius: 14px;
+      border: 1px solid #33455c;
+      background: #1f2b3c;
+      color: #edf2f9;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s ease;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+    }
+    .input-group input:focus {
+      border-color: #4ea8de;
+      box-shadow: 0 0 0 3px rgba(78,168,222,0.3), inset 0 2px 5px rgba(0,0,0,0.4);
+      background: #1d2b3f;
+    }
+    .button-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      align-items: center;
+      margin-left: auto;
+    }
+    .btn {
+      padding: 0.7rem 1.5rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.4px;
+      border: none;
+      cursor: pointer;
+      background: #2f4259;
+      color: #dee8f5;
+      transition: 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.4);
+      border: 1px solid #3f526b;
+    }
+    .btn:hover {
+      background: #3e5370;
+      border-color: #5f7ea0;
+      transform: translateY(-1px);
+    }
+    .btn-primary {
+      background: #2d5f9e;
+      border-color: #4e8bc0;
+      color: white;
+    }
+    .btn-primary:hover {
+      background: #3b74b9;
+    }
+    .btn-warning {
+      background: #b68b2c;
+      border-color: #d9a83c;
+      color: #fff8e7;
+    }
+    .btn-warning:hover {
+      background: #c99a34;
+    }
+    .btn-danger {
+      background: #a13e3e;
+      border-color: #c55a5a;
+      color: #fff0f0;
+    }
+    .btn-danger:hover {
+      background: #b94a4a;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #5e6f88;
+      color: #cdddec;
+    }
+    .table-wrapper {
+      background: #0c1622;
+      border-radius: 1.8rem;
+      padding: 0.8rem 0.5rem 0.5rem 0.5rem;
+      border: 1px solid #263345;
+      box-shadow: 0 15px 28px rgba(0,0,0,0.7);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      white-space: nowrap;
+      font-size: 0.9rem;
+    }
+    th {
+      text-align: left;
+      padding: 1rem 1rem;
+      background: #1b2637;
+      color: #b7c9e2;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-size: 0.8rem;
+      border-bottom: 2px solid #2e415b;
+    }
+    td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid #1f2b3a;
+      color: #d3def1;
+    }
+    tbody tr {
+      transition: background 0.15s;
+      cursor: pointer;
+    }
+    tbody tr:hover {
+      background: #1d3149;
+    }
+    .selected-row {
+      background: #1f4970 !important;
+      box-shadow: inset 0 0 0 1px #4ea8de;
+    }
+    .footer-note {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #8599b8;
+      font-size: 0.8rem;
+      flex-wrap: wrap;
+    }
+    .tech-icons {
+      display: flex;
+      gap: 1.2rem;
+    }
+    .tech-icons i {
+      font-style: normal;
+      background: #1f3144;
+      padding: 0.2rem 0.9rem;
+      border-radius: 18px;
+    }
+    hr {
+      border-color: #2c3c54;
+      margin: 1rem 0 0.8rem;
+    }
+    @media (max-width: 750px) {
+      .form-panel {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .button-bar {
+        margin-left: 0;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <h1>
+    📘 Student Manager
+    <span>CRUD</span>
+  </h1>
+  <div class="subtitle">
+    <span class="db-badge">🗄️ MySQL · student_db</span>
+    <span class="db-badge">🔐 PreparedStatement (anti‑SQLi)</span>
+    <span class="db-badge">🔄 live JTable sync</span>
+  </div>
+
+  <!-- Input form simulating Java Swing fields -->
+  <div class="form-panel">
+    <div class="input-group">
+      <label>📛 Name</label>
+      <input type="text" id="nameInput" placeholder="e.g. John Doe" autocomplete="off">
+    </div>
+    <div class="input-group">
+      <label>📧 Email</label>
+      <input type="email" id="emailInput" placeholder="john@example.com" autocomplete="off">
+    </div>
+    <div class="input-group">
+      <label>📚 Course</label>
+      <input type="text" id="courseInput" placeholder="Computer Science" autocomplete="off">
+    </div>
+    <div class="input-group">
+      <label>🔢 Age</label>
+      <input type="number" id="ageInput" placeholder="20" min="1" max="120" step="1">
+    </div>
+    <div class="button-bar">
+      <button class="btn btn-primary" id="addBtn"><span>➕</span> Add</button>
+      <button class="btn btn-warning" id="updateBtn"><span>✏️</span> Update</button>
+      <button class="btn btn-danger" id="deleteBtn"><span>🗑️</span> Delete</button>
+      <button class="btn btn-outline" id="clearBtn"><span>🧹</span> Clear</button>
+    </div>
+  </div>
+
+  <!-- JTable representation with dynamic data -->
+  <div class="table-wrapper">
+    <table id="studentTable">
+      <thead>
+         <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Course</th>
+            <th>Age</th>
+         </tr>
+      </thead>
+      <tbody id="tableBody">
+         <!-- Dynamic rows injected via JavaScript -->
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer-note">
+    <div>🖱️ Click a row to load details · Java Swing + MySQL Connector/J</div>
+    <div class="tech-icons">
+      <i>☕ Java Swing</i>
+      <i>🐬 MySQL</i>
+      <i>📋 JTable</i>
+    </div>
+  </div>
+  <hr>
+  <div style="font-size:0.75rem; color:#6b7d95; text-align:center;">
+    ⚡ PreparedStatement (?) · ActionListener · MouseAdapter · loadStudentData()
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- Simulated in‑memory database (mirrors MySQL students table) ----------
+    const STUDENTS_TABLE = 'students';
+    
+    // Initial demo data (like rows already in DB)
+    let studentsData = [
+      { id: 1, name: 'Alice Johnson', email: 'alice@university.edu', course: 'Physics', age: 21 },
+      { id: 2, name: 'Bob Smith', email: 'bob.smith@example.com', course: 'Mathematics', age: 23 },
+      { id: 3, name: 'Clara Martinez', email: 'clara.m@dev.org', course: 'Computer Science', age: 20 },
+      { id: 4, name: 'David Lee', email: 'david.lee@mail.net', course: 'Literature', age: 22 }
+    ];
+
+    // Auto-increment ID simulation (next available id)
+    let nextId = 5; // because we already have 1-4
+
+    // DOM elements
+    const nameInp = document.getElementById('nameInput');
+    const emailInp = document.getElementById('emailInput');
+    const courseInp = document.getElementById('courseInput');
+    const ageInp = document.getElementById('ageInput');
+    const addBtn = document.getElementById('addBtn');
+    const updateBtn = document.getElementById('updateBtn');
+    const deleteBtn = document.getElementById('deleteBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const tableBody = document.getElementById('tableBody');
+
+    // Track currently selected student ID (for update/delete context)
+    let selectedStudentId = null;
+
+    // ---------- Helper: refresh table (like loadStudentData()) ----------
+    function renderTable() {
+      if (!tableBody) return;
+      
+      // Clear existing rows
+      tableBody.innerHTML = '';
+      
+      if (studentsData.length === 0) {
+        const emptyRow = document.createElement('tr');
+        emptyRow.innerHTML = `<td colspan="5" style="text-align:center; padding:2rem; color:#7b8aa6;">No students found. Add a new record.</td>`;
+        tableBody.appendChild(emptyRow);
+        return;
+      }
+
+      // Sort by ID ascending (consistent with DB)
+      const sortedStudents = [...studentsData].sort((a, b) => a.id - b.id);
+      
+      sortedStudents.forEach(student => {
+        const row = document.createElement('tr');
+        row.setAttribute('data-id', student.id);
+        row.innerHTML = `
+          <td><strong>${student.id}</strong></td>
+          <td>${escapeHtml(student.name)}</td>
+          <td>${escapeHtml(student.email)}</td>
+          <td>${escapeHtml(student.course)}</td>
+          <td>${student.age}</td>
+        `;
+        
+        // Highlight if this row is currently selected
+        if (selectedStudentId !== null && student.id === selectedStudentId) {
+          row.classList.add('selected-row');
+        }
+        
+        // Add click listener (MouseAdapter simulation: pick row to populate fields)
+        row.addEventListener('click', (e) => {
+          handleRowClick(student);
+        });
+        
+        tableBody.appendChild(row);
+      });
+    }
+
+    // Simple escape to prevent XSS in table
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // ---------- Load student into input fields (like selecting row in JTable) ----------
+    function handleRowClick(student) {
+      if (!student) return;
+      
+      // Set selected ID
+      selectedStudentId = student.id;
+      
+      // Populate fields
+      nameInp.value = student.name || '';
+      emailInp.value = student.email || '';
+      courseInp.value = student.course || '';
+      ageInp.value = student.age !== undefined ? student.age : '';
+      
+      // Re-render to update row highlighting
+      renderTable();
+    }
+
+    // Clear all input fields and deselect
+    function clearForm() {
+      nameInp.value = '';
+      emailInp.value = '';
+      courseInp.value = '';
+      ageInp.value = '';
+      selectedStudentId = null;
+      renderTable(); // remove selection highlight
+    }
+
+    // ---------- Validation (simulate backend constraints) ----------
+    function validateInputs(name, email, course, ageStr) {
+      const errors = [];
+      if (!name || name.trim() === '') errors.push('Name is required.');
+      if (!email || email.trim() === '') errors.push('Email is required.');
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errors.push('Invalid email format.');
+      if (!course || course.trim() === '') errors.push('Course is required.');
+      
+      const age = Number(ageStr);
+      if (ageStr === '' || isNaN(age) || !Number.isInteger(age) || age < 1 || age > 120) {
+        errors.push('Age must be a valid integer between 1 and 120.');
+      }
+      return errors;
+    }
+
+    // Check unique email (except for current student when updating)
+    function isEmailUnique(email, excludeId = null) {
+      const normalizedEmail = email.trim().toLowerCase();
+      return !studentsData.some(s => 
+        s.email.trim().toLowerCase() === normalizedEmail && (excludeId === null || s.id !== excludeId)
+      );
+    }
+
+    // ---------- CRUD operations (using PreparedStatement style with parameters) ----------
+    
+    // ADD (INSERT)
+    function addStudent() {
+      const name = nameInp.value.trim();
+      const email = emailInp.value.trim();
+      const course = courseInp.value.trim();
+      const ageRaw = ageInp.value.trim();
+      
+      const errors = validateInputs(name, email, course, ageRaw);
+      if (errors.length > 0) {
+        alert('⚠️ Validation error:\n• ' + errors.join('\n• '));
+        return;
+      }
+      
+      const age = parseInt(ageRaw, 10);
+      
+      // Email uniqueness (UNIQUE constraint in MySQL)
+      if (!isEmailUnique(email)) {
+        alert('❌ Email already exists. Please use a unique email address.');
+        return;
+      }
+      
+      // Simulate INSERT with parameterized query: INSERT INTO students (name, email, course, age) VALUES (?, ?, ?, ?)
+      const newStudent = {
+        id: nextId++,
+        name: name,
+        email: email,
+        course: course,
+        age: age
+      };
+      
+      studentsData.push(newStudent);
+      
+      // Refresh table (like loadStudentData())
+      renderTable();
+      clearForm();
+      alert(`✅ Student "${name}" added successfully (ID: ${newStudent.id}).`);
+    }
+
+    // UPDATE
+    function updateStudent() {
+      if (selectedStudentId === null) {
+        alert('ℹ️ Please select a student from the table first (click on a row).');
+        return;
+      }
+      
+      const studentIndex = studentsData.findIndex(s => s.id === selectedStudentId);
+      if (studentIndex === -1) {
+        alert('🔄 Selected student no longer exists. Refreshing table.');
+        clearForm();
+        renderTable();
+        return;
+      }
+      
+      const name = nameInp.value.trim();
+      const email = emailInp.value.trim();
+      const course = courseInp.value.trim();
+      const ageRaw = ageInp.value.trim();
+      
+      const errors = validateInputs(name, email, course, ageRaw);
+      if (errors.length > 0) {
+        alert('⚠️ Validation error:\n• ' + errors.join('\n• '));
+        return;
+      }
+      
+      const age = parseInt(ageRaw, 10);
+      
+      // Check unique email excluding current student
+      if (!isEmailUnique(email, selectedStudentId)) {
+        alert('❌ Email already in use by another student.');
+        return;
+      }
+      
+      // Simulate UPDATE with PreparedStatement: UPDATE students SET name=?, email=?, course=?, age=? WHERE id=?
+      studentsData[studentIndex] = {
+        ...studentsData[studentIndex],
+        name: name,
+        email: email,
+        course: course,
+        age: age
+      };
+      
+      renderTable();
+      // Keep selection and fields populated (consistent with typical Swing behaviour)
+      // Re-select the same ID (it's still selected)
+      selectedStudentId = studentsData[studentIndex].id;
+      renderTable(); // re-render to highlight again
+      alert(`✏️ Student ID ${selectedStudentId} updated.`);
+    }
+
+    // DELETE
+    function deleteStudent() {
+      if (selectedStudentId === null) {
+        alert('ℹ️ Please select a student from the table to delete.');
+        return;
+      }
+      
+      const studentToDelete = studentsData.find(s => s.id === selectedStudentId);
+      if (!studentToDelete) {
+        alert('Record not found. Refreshing.');
+        clearForm();
+        renderTable();
+        return;
+      }
+      
+      // Confirmation (like a safety check)
+      if (!confirm(`Delete student "${studentToDelete.name}" (ID: ${selectedStudentId})? This cannot be undone.`)) {
+        return;
+      }
+      
+      // Simulate DELETE FROM students WHERE id=? (PreparedStatement)
+      studentsData = studentsData.filter(s => s.id !== selectedStudentId);
+      
+      // Clear selection and form
+      clearForm(); // also calls renderTable and resets selectedStudentId
+      alert(`🗑️ Student deleted successfully.`);
+    }
+
+    // ---------- Event Listeners (ActionListener simulation) ----------
+    addBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      addStudent();
+    });
+
+    updateBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      updateStudent();
+    });
+
+    deleteBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      deleteStudent();
+    });
+
+    clearBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (selectedStudentId !== null || nameInp.value || emailInp.value || courseInp.value || ageInp.value) {
+        clearForm();
+        // Optional subtle feedback
+      } else {
+        // already clear
+      }
+    });
+
+    // Additional: Allow pressing Enter in fields? Not necessary but nice.
+    // Also deselect if clicking on table header? No, but we keep selection stable.
+
+    // Initial table render (loadStudentData on startup)
+    renderTable();
+
+    // Expose for debugging (optional)
+    console.log('📋 Student Management ready. Java Swing + MySQL simulation.');
+    console.log('PreparedStatement anti-SQL injection, JTable live sync.');
+  })();
+</script>
+</body>
+</html>
